@@ -12,24 +12,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          submodules: recursive
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.13'
 
       - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Attach APK to release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk "app-$TAG.apk"
-          gh release upload "$TAG" "app-$TAG.apk" --clobber
+          cp app/build/outputs/apk/debug/app-debug.apk "PhantomOS-$TAG.apk"
+          gh release upload "$TAG" "PhantomOS-$TAG.apk" --clobber
